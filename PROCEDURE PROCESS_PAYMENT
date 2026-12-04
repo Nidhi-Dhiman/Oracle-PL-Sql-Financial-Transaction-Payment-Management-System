@@ -1,0 +1,77 @@
+CREATE OR REPLACE PROCEDURE PROCESS_PAYMENT
+(
+    P_PAYMENT_ID  IN NUMBER,
+    P_ACCOUNT_ID  IN NUMBER,
+    P_AMOUNT      IN NUMBER
+)
+AS
+    V_BALANCE NUMBER(12,2);
+    V_STATUS  VARCHAR2(20);
+BEGIN
+    -- Validate payment amount
+    IF P_AMOUNT <= 0 THEN
+        RAISE_APPLICATION_ERROR(-20001,
+            'Payment amount must be greater than zero');
+    END IF;
+
+    -- Lock account record
+    SELECT ACCOUNT_BALANCE, ACCOUNT_STATUS
+    INTO V_BALANCE, V_STATUS
+    FROM ACCOUNTS
+    WHERE ACCOUNT_ID = P_ACCOUNT_ID
+    FOR UPDATE;
+
+    -- Validate account status
+    IF V_STATUS <> 'ACTIVE' THEN
+        RAISE_APPLICATION_ERROR(-20002,
+            'Account is not active');
+    END IF;
+
+    -- Check sufficient balance
+    IF V_BALANCE < P_AMOUNT THEN
+        RAISE_APPLICATION_ERROR(-20003,
+            'Insufficient account balance');
+    END IF;
+
+    -- Deduct payment amount
+    UPDATE ACCOUNTS
+    SET ACCOUNT_BALANCE = ACCOUNT_BALANCE - P_AMOUNT
+    WHERE ACCOUNT_ID = P_ACCOUNT_ID;
+
+    -- Insert payment record
+    INSERT INTO PAYMENTS
+    (
+        PAYMENT_ID, ACCOUNT_ID, PAYMENT_AMOUNT,
+        PAYMENT_DATE, PAYMENT_STATUS
+    )
+    VALUES
+    (
+        P_PAYMENT_ID, P_ACCOUNT_ID, P_AMOUNT,
+        SYSDATE, 'SUCCESS'
+    );
+
+    -- Record financial transaction
+    INSERT INTO TRANSACTIONS
+    (
+        TRANSACTION_ID, ACCOUNT_ID, TRANSACTION_TYPE,
+        AMOUNT, TRANSACTION_DATE, TRANSACTION_STATUS
+    )
+    VALUES
+    (
+        TRANSACTIONS_SEQ.NEXTVAL, P_ACCOUNT_ID, 'PAYMENT',
+        P_AMOUNT, SYSDATE, 'SUCCESS'
+    );
+
+    DBMS_OUTPUT.PUT_LINE('Payment processed successfully');
+
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        RAISE_APPLICATION_ERROR(-20004,
+            'Account not found');
+
+    WHEN DUP_VAL_ON_INDEX THEN
+        RAISE_APPLICATION_ERROR(-20005,
+            'Duplicate payment ID');
+
+END PROCESS_PAYMENT;
+/
