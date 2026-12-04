@@ -1,0 +1,23 @@
+Enable DBMS_OUTPUT in Oracle SQL Developer or TOAD.
+
+SET SERVEROUTPUT ON;
+
+-- Process payment
+EXEC PROCESS_PAYMENT(101, 1001, 500);
+
+-- Credit account
+EXEC UPDATE_ACCOUNT_BALANCE(1001, 1000, 'CREDIT');
+
+-- Debit account
+EXEC UPDATE_ACCOUNT_BALANCE(1001, 200, 'DEBIT');
+
+-- Validate transaction
+EXEC VALIDATE_TRANSACTION(1);
+
+-- Financial reconciliation
+EXEC FINANCIAL_RECONCILIATION(
+    DATE '2026-01-01',
+    DATE '2026-12-31'
+);
+
+COMMIT;
