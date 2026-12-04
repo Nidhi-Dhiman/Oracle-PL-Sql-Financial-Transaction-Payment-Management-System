@@ -120,7 +120,5 @@ This project demonstrates practical experience in:
 - Enhance transaction monitoring and audit capabilities.
 
 ---
-
-**Project Domain:** Financial Services / Banking  
 **Project Type:** Database Development & Data Engineering  
 **Primary Technology:** Oracle PL/SQL
