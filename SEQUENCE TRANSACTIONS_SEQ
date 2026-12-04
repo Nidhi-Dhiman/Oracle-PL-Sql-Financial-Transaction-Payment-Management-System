@@ -1,0 +1,8 @@
+/***
+The payment and balance procedures use this sequence to generate unique transaction IDs
+***/
+
+CREATE SEQUENCE TRANSACTIONS_SEQ
+START WITH 1
+INCREMENT BY 1
+NOCACHE;
